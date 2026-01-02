@@ -2,17 +2,20 @@
 import React from "react";
 import * as THREE from "three";
 import { useEffect, useRef } from "react";
+import gsap from "gsap";
 import {
   vertexShader,
   fluidFragmentShader,
   displayFragmentShader,
 } from "@/src/utils/shaders";
-import texturebg from "../../../aseets/texture_bg.png";
 import topimage from "../../../aseets/landonorriswithouthelmet.png";
-import bottomimage from "../../../aseets/landonorriswithhelmet.svg";
+import bottomimage from "../../../aseets/landonorriswithhelmet.png";
 const Hero = () => {
-  const canvasRef = useRef(null);
-
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
+      const heroRef = useRef<HTMLDivElement>(null);
+      const textParallaxRef1 = useRef<HTMLDivElement>(null);
+      const textParallaxRef2 = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -249,13 +252,104 @@ const Hero = () => {
       window.removeEventListener("resize", onWindowResize);
     };
   }, []);
+  useEffect(() => {
+    const element = gsap.context(()=>{
+        const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: scrollContainerRef.current,
+          start: "top top",
+          end: "+=1200",
+          scrub: true,
+        },
+      });
+      tl.to(heroRef.current, {
+        scale: 0.3,
+        filter: "grayscale(1)",
+        ease: "none",
+      });
+    })
+  return () => element.revert();
+},[]);
 
-  return (
-    <div className="h-[100vh] relative overflow-hidden">
-      <canvas
-        ref={canvasRef}
-        className="absolute bottom-28 left-0 w-full h-full z-1"
-      ></canvas>
+ useEffect(() => {
+   const canvasElement = canvasRef.current;
+   const text1Element = textParallaxRef1.current;
+   const text2Element = textParallaxRef2.current;
+
+   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   if (prefersReducedMotion) return;
+
+   let isHovering = false;
+   const xSetterCanvas = canvasElement ? gsap.quickTo(canvasElement, "x", { duration: 2.5, ease: "power2.out" }) : null;
+   const ySetterCanvas = canvasElement ? gsap.quickTo(canvasElement, "y", { duration: 2.5, ease: "power2.out" }) : null;
+   const xSetterText1 = text1Element ? gsap.quickTo(text1Element, "x", { duration: 2.5, ease: "power2.out" }) : null;
+   const ySetterText1 = text1Element ? gsap.quickTo(text1Element, "y", { duration: 2.5, ease: "power2.out" }) : null;
+   const xSetterText2 = text2Element ? gsap.quickTo(text2Element, "x", { duration: 2.5, ease: "power2.out" }) : null;
+   const ySetterText2 = text2Element ? gsap.quickTo(text2Element, "y", { duration: 2.5, ease: "power2.out" }) : null;
+
+   const handleMouseMove = (e: MouseEvent) => {
+     if (!isHovering) return;
+     const deltaX = (e.clientX / window.innerWidth - 0.5) * 50;
+     const deltaY = (e.clientY / window.innerHeight - 0.5) * 50;
+     if (xSetterCanvas) xSetterCanvas(deltaX);
+     if (ySetterCanvas) ySetterCanvas(deltaY);
+     if (xSetterText1) xSetterText1(deltaX * 0.5);
+     if (ySetterText1) ySetterText1(deltaY * 0.5);
+     if (xSetterText2) xSetterText2(deltaX * 0.5);
+     if (ySetterText2) ySetterText2(deltaY * 0.5);
+   };
+
+   const handleMouseEnter = () => {
+     isHovering = true;
+   };
+
+   const handleMouseLeave = () => {
+     isHovering = false;
+     if (xSetterCanvas) xSetterCanvas(0);
+     if (ySetterCanvas) ySetterCanvas(0);
+     if (xSetterText1) xSetterText1(0);
+     if (ySetterText1) ySetterText1(0);
+     if (xSetterText2) xSetterText2(0);
+     if (ySetterText2) ySetterText2(0);
+   };
+
+   // Attach to the hero container
+   const heroContainer = scrollContainerRef.current;
+   if (heroContainer) {
+     heroContainer.addEventListener('mousemove', handleMouseMove);
+     heroContainer.addEventListener('mouseenter', handleMouseEnter);
+     heroContainer.addEventListener('mouseleave', handleMouseLeave);
+   }
+
+   return () => {
+     if (heroContainer) {
+       heroContainer.removeEventListener('mousemove', handleMouseMove);
+       heroContainer.removeEventListener('mouseenter', handleMouseEnter);
+       heroContainer.removeEventListener('mouseleave', handleMouseLeave);
+     }
+   };
+ }, []);
+
+ return (
+    <div className="h-screen w-full sticky top-0" ref={scrollContainerRef}>
+      <div className="h-screen relative overflow-hidden">
+          <canvas
+          ref={canvasRef}
+          className="absolute bottom-20 left-0 w-64 h-64  z-1"
+        ></canvas>
+      </div>
+     {/* <div className="overflow-hidden" ref={textParallaxRef1}>
+       <div className=" flex items-center justify-center">
+        <div className="moving-text text-9xl font-bold text-gray-200 whitespace-nowrap">
+          {"Enaku Maths Varadhu ".repeat(30)}
+        </div>
+      </div>
+      <div className="flex items-center justify-center" ref={textParallaxRef2}>
+         <div className="moving-text-reverse text-9xl font-bold text-gray-200 whitespace-nowrap">
+          {"yenna Enaku Maths Vandhuchi ".repeat(30)}
+        </div>
+      </div>
+     </div> */}
     </div>
   );
 };
