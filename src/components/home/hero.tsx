@@ -10,9 +10,6 @@ import {
 } from "@/src/utils/shaders";
 import topimage from "../../../aseets/landonorriswithouthelmet.png";
 import bottomimage from "../../../aseets/landonorriswithhelmet.png";
-import Waves from "../../reuseable/Waves";
-import GradientBlinds from "@/src/reuseable/gradientblate";
-import LightRays from "@/src/reuseable/gradientblate";
 const Hero = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
