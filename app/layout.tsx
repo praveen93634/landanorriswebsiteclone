@@ -3,7 +3,9 @@ import { Poppins } from "next/font/google";
 import Navbar from "@/src/reuseable/navbar";
 import AmbientBackground from "@/src/components/AmbientBackground";
 import TargetCursor from "@/src/reuseable/targetcursorprops";
+import { Canvas } from '@react-three/fiber';
 import "./globals.css";
+import TopographicTexture from "@/src/components/AmbientBackground";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -22,10 +24,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <body className={`${poppins.className} overflow-x-hidden`}>
         <Navbar/>
-        <AmbientBackground />
+        <TopographicTexture />
         {children}
         <TargetCursor spinDuration={2} hideDefaultCursor={true} parallaxOn={true} />
       </body>

@@ -10,6 +10,9 @@ import {
 } from "@/src/utils/shaders";
 import topimage from "../../../aseets/landonorriswithouthelmet.png";
 import bottomimage from "../../../aseets/landonorriswithhelmet.png";
+import Waves from "../../reuseable/Waves";
+import GradientBlinds from "@/src/reuseable/gradientblate";
+import LightRays from "@/src/reuseable/gradientblate";
 const Hero = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -337,6 +340,7 @@ const Hero = () => {
           ref={canvasRef}
           className="absolute bottom-20 left-0 w-64 h-64  z-1"
         ></canvas>
+  
       </div>
      {/* <div className="overflow-hidden" ref={textParallaxRef1}>
        <div className=" flex items-center justify-center">
