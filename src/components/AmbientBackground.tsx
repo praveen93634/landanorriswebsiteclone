@@ -7,6 +7,16 @@ import * as THREE from 'three';
 const TopographicTexture = () => {
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const settings = [
+    { name: 'contourInterval', value: 2.2 },
+    { name: 'lineThickness', value: 0.012 },
+    { name: 'bgColor', value: [0.93, 0.93, 0.93] },
+    { name: 'lineColor', value: [0.60, 0.60, 0.60] },
+    { name: 'alpha', value: 1.0 },
+    { name: 'uvScale', value: 1.5 },
+    { name: 'timeScale', value: 0.05 }
+  ];
+
   useEffect(() => {
     if (!containerRef.current) return;
 
@@ -26,11 +36,23 @@ const TopographicTexture = () => {
 
     const geometry = new THREE.PlaneGeometry(2, 2, 1, 1);
 
+    const additionalUniforms: Record<string, { value: number | THREE.Vector3 }> = {};
+    settings.forEach(s => {
+      if (Array.isArray(s.value)) {
+        additionalUniforms[s.name] = { value: new THREE.Vector3(...s.value) };
+      } else {
+        additionalUniforms[s.name] = { value: s.value };
+      }
+    });
+
+    const uniforms = {
+      time: { value: 0 },
+      resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) },
+      ...additionalUniforms
+    };
+
     const material = new THREE.ShaderMaterial({
-      uniforms: {
-        time: { value: 0 },
-        resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) }
-      },
+      uniforms,
       vertexShader: `
         varying vec2 vUv;
         void main() {
@@ -41,6 +63,13 @@ const TopographicTexture = () => {
       fragmentShader: `
         uniform float time;
         uniform vec2 resolution;
+        uniform float contourInterval;
+        uniform float lineThickness;
+        uniform vec3 bgColor;
+        uniform vec3 lineColor;
+        uniform float alpha;
+        uniform float uvScale;
+        uniform float timeScale;
         varying vec2 vUv;
         
         // Simplex noise
@@ -74,9 +103,9 @@ const TopographicTexture = () => {
         
         void main() {
           vec2 uv = vUv;
-          vec2 p = uv * 1.5;
-          
-          float t = time * 0.02;
+          vec2 p = uv * uvScale;
+
+          float t = time * timeScale;
           
           // Build smooth, organic terrain with fewer octaves
           float elevation = 0.0;
@@ -92,21 +121,16 @@ const TopographicTexture = () => {
           elevation += snoise(p * 1.2 + vec2(-t * 0.15, t * 0.25)) * 1.0;
           
           // Create contour lines with very big gaps
-          float contourInterval = 2.2;
           float contour = fract(elevation / contourInterval);
-          
+
           // Draw thin, clean lines
-          float lineThickness = 0.012;
-          float line = smoothstep(0.5 - lineThickness, 0.5, contour) - 
+          float line = smoothstep(0.5 - lineThickness, 0.5, contour) -
                        smoothstep(0.5, 0.5 + lineThickness, contour);
-          
+
           // Colors - more gray
-          vec3 bgColor = vec3(0.93, 0.93, 0.93);
-          vec3 lineColor = vec3(0.60, 0.60, 0.60);
-          
           vec3 color = mix(bgColor, lineColor, line);
-          
-          gl_FragColor = vec4(color, 0.3);
+
+          gl_FragColor = vec4(color, alpha);
         }
       `
     });
