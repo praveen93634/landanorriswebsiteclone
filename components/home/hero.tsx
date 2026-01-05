@@ -7,7 +7,7 @@ import {
   vertexShader,
   fluidFragmentShader,
   displayFragmentShader,
-} from "@/src/utils/shaders";
+} from "@/components/utils/shaders";
 import topimage from "../../../aseets/landonorriswithouthelmet.png";
 import bottomimage from "../../../aseets/landonorriswithhelmet.png";
 const Hero = () => {

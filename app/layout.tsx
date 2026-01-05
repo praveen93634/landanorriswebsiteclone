@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
-import Navbar from "@/src/reuseable/navbar";
-import AmbientBackground from "@/src/components/AmbientBackground";
-import TargetCursor from "@/src/reuseable/targetcursorprops";
+import Navbar from "@/components/reuseable/navbar";
+import AmbientBackground from "@/components/AmbientBackground";
+import TargetCursor from "@/components/reuseable/targetcursorprops";
 import { Canvas } from '@react-three/fiber';
 import "./globals.css";
-import TopographicTexture from "@/src/components/AmbientBackground";
+import TopographicTexture from "@/components/AmbientBackground";
 
 const poppins = Poppins({
   subsets: ["latin"],
